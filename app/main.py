@@ -4,6 +4,8 @@ import os
 from aiogram import Bot, Dispatcher, F
 from aiogram.filters import CommandStart
 from aiogram.types import Message
+from aiogram.webhook.aiohttp_server import SimpleRequestHandler, setup_application
+from aiohttp import web
 
 from app.config import load_config
 from app.content import generate_content
@@ -65,7 +67,17 @@ async def create(message: Message) -> None:
 async def main() -> None:
     if not config.telegram_bot_token:
         raise RuntimeError("TELEGRAM_BOT_TOKEN sozlanmagan")
-    await dp.start_polling(bot)
+
+    webhook_url = os.getenv("WEBHOOK_URL", "").rstrip("/")
+    port = int(os.getenv("PORT", "8080"))
+    if webhook_url:
+        app = web.Application()
+        setup_application(app, dp, bot=bot)
+        SimpleRequestHandler(dispatcher=dp, bot=bot).register(app, path="/telegram")
+        await bot.set_webhook(f"{webhook_url}/telegram")
+        web.run_app(app, host="0.0.0.0", port=port)
+    else:
+        await dp.start_polling(bot)
 
 
 if __name__ == "__main__":
