@@ -44,7 +44,7 @@ async def status(message: Message) -> None:
     ai_ready = bool(config.openai_api_key)
     await message.answer(
         "Bot holati:\n"
-        f"- FFmpeg: {'tayyor' if ffmpeg_ready else 'o'rnatilmagan'}\n"
+        "- FFmpeg: " + ("tayyor" if ffmpeg_ready else "o'rnatilmagan") + "\n"
         f"- AI skript: {'tayyor' if ai_ready else 'demo rejim'}\n"
         "- Telegram video: tayyor"
     )
