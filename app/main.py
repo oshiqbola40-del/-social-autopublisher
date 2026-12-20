@@ -155,6 +155,20 @@ async def scheduled_post() -> None:
 async def main() -> None:
     if not config.telegram_bot_token:
         raise RuntimeError("TELEGRAM_BOT_TOKEN sozlanmagan")
+
+    try:
+        bot_identity = await bot.get_me()
+    except Exception as error:
+        text = str(error)
+        if "Unauthorized" in text or "401" in text:
+            raise RuntimeError(
+                "Telegram bot tokeni bekor qilingan yoki noto'g'ri. "
+                "BotFather ichida /token bilan yangi token oling."
+            ) from error
+        raise RuntimeError(f"Telegram APIga ulanib bo'lmadi: {text}") from error
+
+    print(f"Telegram bot ulandi: @{bot_identity.username}")
+
     if not shutil.which("ffmpeg"):
         raise RuntimeError("FFmpeg o'rnatilmagan: apt-get install -y ffmpeg")
 
