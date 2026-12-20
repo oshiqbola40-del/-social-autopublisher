@@ -12,6 +12,10 @@ class Config:
     youtube_client_secrets_file: str
     instagram_access_token: str
     instagram_business_account_id: str
+    instagram_video_base_url: str
+    youtube_token_file: str
+    auto_post_enabled: bool
+    auto_post_interval_hours: int
     output_dir: Path
 
 
@@ -27,6 +31,14 @@ def load_config() -> Config:
         instagram_access_token=os.getenv("INSTAGRAM_ACCESS_TOKEN", ""),
         instagram_business_account_id=os.getenv(
             "INSTAGRAM_BUSINESS_ACCOUNT_ID", ""
+        ),
+        instagram_video_base_url=os.getenv("INSTAGRAM_VIDEO_BASE_URL", ""),
+        youtube_token_file=os.getenv(
+            "YOUTUBE_TOKEN_FILE", "credentials/youtube-token.json"
+        ),
+        auto_post_enabled=os.getenv("AUTO_POST_ENABLED", "false").lower() == "true",
+        auto_post_interval_hours=int(
+            os.getenv("AUTO_POST_INTERVAL_HOURS", "6")
         ),
         output_dir=Path(os.getenv("OUTPUT_DIR", "output")),
     )

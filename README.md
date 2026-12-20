@@ -47,6 +47,15 @@ nano .env
 .venv/bin/python -m app.main
 ```
 
+Avtomatik mavzu uchun `.env`:
+
+```text
+AUTO_POST_ENABLED=true
+AUTO_POST_INTERVAL_HOURS=6
+```
+
+Bot Telegramda `/auto` bilan avtomatik jadval holatini ko‘rsatadi.
+
 ## 4. Render bepul deploy
 
 1. GitHub reponing `-social-autopublisher` sahifasida **Blueprint** yoki **Deploy** menyusini oching.

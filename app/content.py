@@ -1,5 +1,6 @@
 import json
 import os
+import time
 import urllib.request
 
 
@@ -57,3 +58,41 @@ def generate_content(topic: str) -> dict:
     content.setdefault("caption", topic)
     content.setdefault("hashtags", ["yangiliklar"])
     return content
+
+
+def generate_topic() -> str:
+    api_key = os.getenv("OPENAI_API_KEY", "")
+    if not api_key:
+        themes = [
+            "Dunyodagi eng qiziqarli sun'iy intellekt yangiliklari",
+            "Bolalar uchun o'zbek multfilmlaridagi yangi texnologiyalar",
+            "Texnologiya olamidagi eng muhim hafta yangiliklari",
+        ]
+        return themes[int(time.time()) % len(themes)]
+
+    category = ("yangiliklar", "texnologiya", "multfilm")
+    selected = category[int(time.time()) % len(category)]
+    topic_request = (
+        f"O'zbekcha 8-12 so'zli dolzarb mavzu bitta; mavzu turi: {selected}. "
+        "Faqat mavzu yozing."
+    )
+    payload = json.dumps({
+        "model": os.getenv("OPENAI_MODEL", "gpt-4o-mini"),
+        "messages": [
+            {"role": "system", "content": "Siz ijtimoiy video mavzularini tanlovchisiz."},
+            {"role": "user", "content": topic_request},
+        ],
+        "temperature": 0.9,
+    }).encode()
+    request = urllib.request.Request(
+        "https://api.openai.com/v1/chat/completions",
+        data=payload,
+        headers={
+            "Authorization": f"Bearer {api_key}",
+            "Content-Type": "application/json",
+        },
+        method="POST",
+    )
+    with urllib.request.urlopen(request, timeout=30) as response:
+        result = json.loads(response.read())
+    return result["choices"][0]["message"]["content"].strip()
