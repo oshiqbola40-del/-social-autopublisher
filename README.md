@@ -39,6 +39,14 @@ Telegramda:
 - YouTube va Instagram joylash funksiyalarini rasmiy OAuth kalitlari bilan faollashtirish kerak.
 - Yangiliklarni avtomatik joylashdan oldin manba va to'g'riligini tekshirish tavsiya qilinadi.
 
+## Codespaces tezkor sozlash
+
+```bash
+bash setup-codespace.sh
+nano .env
+.venv/bin/python -m app.main
+```
+
 ## 4. Render bepul deploy
 
 1. GitHub reponing `-social-autopublisher` sahifasida **Blueprint** yoki **Deploy** menyusini oching.

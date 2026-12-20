@@ -1,5 +1,6 @@
 import asyncio
 import os
+import shutil
 
 from aiogram import Bot, Dispatcher, F
 from aiogram.filters import CommandStart
@@ -9,7 +10,6 @@ from aiohttp import web
 
 from app.config import load_config
 from app.content import generate_content
-from app.publish import publish_instagram, publish_youtube
 from app.video import create_video
 
 
@@ -29,8 +29,24 @@ def is_allowed(message: Message) -> bool:
 @dp.message(CommandStart())
 async def start(message: Message) -> None:
     await message.answer(
-        "Salom! /create mavzu buyrug'i bilan video yarating.\n"
-        "Masalan: /create Sun'iy intellektning so'nggi yangiliklari"
+        "Salom! Mavzu yuboring:\n"
+        "/create Sun'iy intellektning so'nggi yangiliklari\n"
+        "/status — bot holati"
+    )
+
+
+@dp.message(F.text == "/status")
+async def status(message: Message) -> None:
+    if not is_allowed(message):
+        await message.answer("Bu bot faqat ruxsat berilgan foydalanuvchi uchun.")
+        return
+    ffmpeg_ready = shutil.which("ffmpeg") is not None
+    ai_ready = bool(config.openai_api_key)
+    await message.answer(
+        "Bot holati:\n"
+        f"- FFmpeg: {'tayyor' if ffmpeg_ready else 'o'rnatilmagan'}\n"
+        f"- AI skript: {'tayyor' if ai_ready else 'demo rejim'}\n"
+        "- Telegram video: tayyor"
     )
 
 
@@ -57,16 +73,17 @@ async def create(message: Message) -> None:
         caption=f"{content['title']}\n\n{caption}",
         supports_streaming=True,
     )
-    await message.answer(
-        "Tayyor.\n"
-        f"{publish_youtube(video_path, content['title'], caption)}\n"
-        f"{publish_instagram(video_path, caption)}"
-    )
+    await message.answer("Videoni Telegramdan oldingiz. YouTube/Instagram joylash hali ulanmagan.")
+    for stale_file in config.output_dir.glob(f"{video_path.stem}.*"):
+        if stale_file != video_path and stale_file.suffix in {".png", ".mp3"}:
+            stale_file.unlink(missing_ok=True)
 
 
 async def main() -> None:
     if not config.telegram_bot_token:
         raise RuntimeError("TELEGRAM_BOT_TOKEN sozlanmagan")
+    if not shutil.which("ffmpeg"):
+        raise RuntimeError("FFmpeg o'rnatilmagan: apt-get install -y ffmpeg")
 
     webhook_url = os.getenv("WEBHOOK_URL", "").rstrip("/")
     port = int(os.getenv("PORT", "8080"))
