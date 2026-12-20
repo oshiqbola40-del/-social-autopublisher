@@ -10,6 +10,7 @@ from aiohttp import web
 
 from app.config import load_config
 from app.content import generate_content, generate_topic
+from app.diagnostics import run_diagnostics
 from app.video import create_video
 from app.publish import publish_instagram, publish_youtube
 
@@ -41,24 +42,12 @@ async def status(message: Message) -> None:
     if not is_allowed(message):
         await message.answer("Bu bot faqat ruxsat berilgan foydalanuvchi uchun.")
         return
-    ffmpeg_ready = shutil.which("ffmpeg") is not None
-    ai_ready = bool(config.openai_api_key)
-    youtube_ready = Path(config.youtube_token_file).exists()
-    instagram_ready = bool(
-        config.instagram_access_token
-        and config.instagram_business_account_id
-        and config.instagram_video_base_url
-    )
-    await message.answer(
-        "Bot holati:\n"
-        "- FFmpeg: " + ("tayyor" if ffmpeg_ready else "o'rnatilmagan") + "\n"
-        f"- AI skript: {'tayyor' if ai_ready else 'demo rejim'}\n"
-        "- Telegram video: tayyor\n"
-        f"- YouTube: {'tayyor' if youtube_ready else 'kalit kerak'}\n"
-        f"- Instagram: {'tayyor' if instagram_ready else 'kalit yoki video hosting kerak'}"
-        + f"\n- Avtomatik mavzu: {'yoqilgan' if config.auto_post_enabled else 'o‘chirilgan'}"
-        + f"\n- Oralig‘i: {config.auto_post_interval_hours} soat"
-    )
+    await message.answer(await run_diagnostics(config, bot))
+
+
+@dp.message(F.text == "/check")
+async def check(message: Message) -> None:
+    await status(message)
 
 
 @dp.message(F.text.startswith("/create"))
